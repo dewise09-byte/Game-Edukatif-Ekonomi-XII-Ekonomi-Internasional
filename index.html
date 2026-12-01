@@ -1,0 +1,3991 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET (Tema Pendidikan Ekonomi: Biru, Putih, Kuning)
+       ========================================================================== */
+    :root {
+      --blue-950: #081c3a;
+      --blue-900: #0f2c59;
+      --blue-800: #164082;
+      --blue-700: #1d55ad;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-200: #bfdbfe;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+
+      --yellow-500: #eab308;
+      --yellow-400: #facc15;
+      --yellow-300: #fde047;
+      --yellow-100: #fef9c3;
+
+      --green-700: #15803d;
+      --green-600: #16a34a;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+
+      --orange-600: #ea580c;
+      --orange-500: #f97316;
+      --orange-100: #ffedd5;
+
+      --red-600: #dc2626;
+      --red-500: #ef4444;
+      --red-100: #fee2e2;
+
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --white: #ffffff;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+      --shadow-card: 0 14px 36px rgba(8, 28, 58, 0.14);
+      --shadow-btn: 0 6px 16px rgba(15, 44, 89, 0.22);
+      --font-main: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-main);
+      color: var(--slate-900);
+      background-color: var(--blue-900);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. ANIMATED INTERNATIONAL TRADE BACKGROUND (Pelabuhan, Kapal, Globe)
+       ========================================================================== */
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(165deg, #071936 0%, #103269 45%, #1d57b2 82%, #2970d6 100%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .scene-bg svg.trade-backdrop {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    .float-slow {
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+    .float-ship {
+      animation: floatShip 7s ease-in-out infinite;
+    }
+    .spin-globe {
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+    .dash-route {
+      stroke-dasharray: 10 8;
+      animation: dashMove 18s linear infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes floatShip {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.7deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.36; }
+    }
+    @keyframes dashMove {
+      from { stroke-dashoffset: 360; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ==========================================================================
+       3. APP SHELL & VIEWS
+       ========================================================================== */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. BUTTONS (3D Bubble / Gradient Styling)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background 0.2s ease;
+      user-select: none;
+      text-decoration: none;
+      min-height: 46px;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--yellow-400) 0%, #f59e0b 100%);
+      color: var(--blue-950);
+      border-color: #fde68a;
+      box-shadow: 0 6px 0 #b45309, 0 10px 22px rgba(245, 158, 11, 0.35);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #b45309, 0 14px 26px rgba(245, 158, 11, 0.42);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: var(--white);
+      border-color: #93c5fd;
+      box-shadow: 0 5px 0 #1e3a8a, 0 8px 18px rgba(29, 78, 216, 0.32);
+    }
+    .btn-blue:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: var(--blue-900);
+      border-color: var(--blue-200);
+      box-shadow: 0 5px 0 #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .btn-white:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: var(--white);
+      border-color: #86efac;
+      box-shadow: 0 5px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.3);
+    }
+    .btn-success:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: var(--white);
+      border-color: #fdba74;
+      box-shadow: 0 5px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.3);
+    }
+    .btn-warning:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      min-height: 40px;
+      border-radius: 12px;
+    }
+
+    .btn-lg {
+      padding: 15px 28px;
+      font-size: 1.05rem;
+      border-radius: 16px;
+    }
+
+    /* ==========================================================================
+       5. START MENU VIEW
+       ========================================================================== */
+    .menu-card {
+      max-width: 880px;
+      margin: 12px auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-xl);
+      border: 3px solid rgba(250, 204, 21, 0.72);
+      box-shadow: 0 24px 60px rgba(4, 16, 38, 0.42);
+      overflow: hidden;
+    }
+
+    .menu-hero {
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+      color: var(--white);
+      padding: 28px 28px 24px;
+      position: relative;
+      text-align: center;
+      border-bottom: 4px solid var(--yellow-400);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+    }
+
+    .pill-badge.gold {
+      background: var(--yellow-400);
+      color: var(--blue-950);
+      border-color: var(--yellow-300);
+    }
+
+    .menu-title {
+      font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin-bottom: 8px;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-title span {
+      color: var(--yellow-400);
+    }
+
+    .menu-subtitle {
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: var(--blue-100);
+      font-weight: 500;
+    }
+
+    .menu-body {
+      padding: 26px 28px 28px;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .id-box {
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .id-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-600));
+      color: var(--yellow-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .id-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .id-value {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      margin-top: 1px;
+    }
+
+    .student-form {
+      background: var(--white);
+      border: 2px solid var(--blue-100);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.07);
+    }
+
+    .student-form h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--slate-200);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--slate-900);
+      background: var(--slate-100);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    select.input-field {
+      cursor: pointer;
+    }
+
+    select.input-field:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+      color: var(--slate-600);
+    }
+
+    .form-error {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--red-600);
+      display: none;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       6. GAMEPLAY VIEW
+       ========================================================================== */
+    .game-header {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-lg);
+      border: 2px solid rgba(250, 204, 21, 0.7);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      border: 2px solid var(--yellow-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--yellow-400);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: clamp(1rem, 2.2vw, 1.32rem);
+      font-weight: 900;
+      color: var(--blue-900);
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 0.82rem;
+      color: var(--slate-600);
+      font-weight: 600;
+    }
+
+    .student-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--blue-900);
+    }
+
+    .audio-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--blue-200);
+      background: var(--white);
+      color: var(--blue-800);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .audio-toggle:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-500);
+    }
+
+    /* Controls Bar (placed cleanly outside the game grid) */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 1.5fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      border: 2px solid rgba(191, 219, 254, 0.9);
+      box-shadow: 0 6px 18px rgba(8, 28, 58, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-card.highlight-score {
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .stat-value.green { color: var(--green-700); }
+    .stat-value.orange { color: var(--orange-600); }
+    .stat-value.danger {
+      color: var(--red-600);
+      animation: timerPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--blue-100);
+      overflow: hidden;
+      border: 1px solid var(--blue-200);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-600), #22c55e, var(--yellow-400));
+      background-size: 200% 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Workspace Layout: Board Left + Word Panel Right */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.72fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Board Container */
+    .board-panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 3px solid var(--blue-200);
+      box-shadow: var(--shadow-card);
+    }
+
+    .board-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-height: 36px;
+    }
+
+    .selection-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: 0.08em;
+      min-height: 36px;
+      transition: all 0.18s ease;
+    }
+
+    .selection-preview.active {
+      background: var(--yellow-100);
+      border-color: var(--yellow-500);
+      color: var(--blue-950);
+    }
+
+    .selection-preview.correct {
+      background: var(--green-100);
+      border-color: var(--green-500);
+      color: var(--green-700);
+    }
+
+    .selection-preview.wrong {
+      background: var(--red-100);
+      border-color: var(--red-500);
+      color: var(--red-600);
+    }
+
+    .direction-hint-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: var(--slate-100);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .dir-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--blue-700);
+      color: var(--yellow-300);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    /* 20x20 Word Search Grid */
+    .grid-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid var(--blue-800);
+      background: var(--blue-800);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(15, 44, 89, 0.18);
+      touch-action: none; /* Prevents scroll jitter while swiping letters */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .word-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      grid-template-rows: repeat(20, 1fr);
+      gap: 1px;
+      background: #cbd5e1;
+    }
+
+    .grid-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: var(--blue-950);
+      font-weight: 800;
+      font-size: clamp(0.62rem, 1.55vw, 1.04rem);
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+
+    .grid-cell:hover {
+      background: var(--blue-50);
+    }
+
+    .grid-cell.selected {
+      background: rgba(250, 204, 21, 0.85) !important;
+      color: var(--blue-950) !important;
+      font-weight: 900;
+      z-index: 3;
+    }
+
+    .grid-cell.tap-anchor {
+      background: var(--blue-600) !important;
+      color: var(--white) !important;
+      box-shadow: inset 0 0 0 2px var(--yellow-300);
+    }
+
+    .grid-cell.found {
+      background: rgba(34, 197, 94, 0.24);
+      color: #064e3b;
+      font-weight: 900;
+    }
+
+    .grid-cell.revealed {
+      background: rgba(249, 115, 22, 0.24);
+      color: #7c2d12;
+      font-weight: 900;
+    }
+
+    .grid-cell.just-found {
+      animation: cellPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .grid-cell.wrong-flash {
+      background: rgba(239, 68, 68, 0.42) !important;
+      color: #7f1d1d !important;
+      animation: cellShake 0.36s ease;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(1); background: var(--green-500); color: #fff; }
+      45% { transform: scale(1.22); background: var(--green-500); color: #fff; z-index: 6; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* SVG Highlight Overlay Layer on top of Grid */
+    .grid-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .found-stroke {
+      stroke: rgba(22, 163, 74, 0.42);
+      stroke-linecap: round;
+      fill: none;
+      animation: drawFade 0.35s ease;
+    }
+
+    .revealed-stroke {
+      stroke: rgba(234, 88, 12, 0.46);
+      stroke-linecap: round;
+      stroke-dasharray: 28 18;
+      fill: none;
+    }
+
+    .active-stroke {
+      stroke: rgba(37, 99, 235, 0.42);
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    @keyframes drawFade {
+      from { opacity: 0; stroke-width: 96; }
+      to { opacity: 1; stroke-width: 72; }
+    }
+
+    /* Educational Fact Banner under Board */
+    .fact-banner {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-800));
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      border-left: 5px solid var(--yellow-400);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 62px;
+      transition: all 0.25s ease;
+    }
+
+    .fact-badge {
+      background: var(--yellow-400);
+      color: var(--blue-950);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .fact-text {
+      font-size: 0.86rem;
+      line-height: 1.42;
+      color: var(--blue-50);
+    }
+
+    .fact-text strong {
+      color: var(--yellow-300);
+    }
+
+    /* Word List Side Panel */
+    .words-panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 3px solid var(--blue-200);
+      box-shadow: var(--shadow-card);
+    }
+
+    .words-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--blue-100);
+    }
+
+    .words-panel-header h2 {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .word-count-pill {
+      background: var(--blue-100);
+      color: var(--blue-800);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .space-note {
+      font-size: 0.76rem;
+      color: var(--slate-600);
+      background: var(--yellow-100);
+      border: 1px solid var(--yellow-400);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .word-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .word-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-100);
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+
+    .word-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--blue-700);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .word-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .word-item.found {
+      background: var(--green-100);
+      border-color: var(--green-500);
+      color: var(--green-700);
+    }
+
+    .word-item.found .word-num {
+      background: var(--green-600);
+    }
+
+    .word-item.found .word-label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+
+    .word-item.revealed {
+      background: var(--orange-100);
+      border-color: var(--orange-500);
+      color: #9a3412;
+    }
+
+    .word-item.revealed .word-num {
+      background: var(--orange-600);
+    }
+
+    .word-item.pop-item {
+      animation: itemPop 0.5s ease;
+    }
+
+    @keyframes itemPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3); }
+      100% { transform: scale(1); }
+    }
+
+    .reveal-summary-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px solid var(--orange-500);
+      text-align: center;
+    }
+
+    .reveal-summary-bar p {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #9a3412;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       7. FLOATING TOAST & CONFETTI
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: 2px solid #86efac;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 28px rgba(21, 128, 61, 0.4);
+      animation: toastPop 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: #fca5a5;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.38);
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.9); }
+      14% { opacity: 1; transform: translateY(0) scale(1.03); }
+      22% { transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-12px); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* ==========================================================================
+       8. MODALS (Petunjuk, Konfirmasi, Hasil Akhir)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(8, 28, 58, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      border: 3px solid var(--yellow-400);
+      box-shadow: 0 28px 70px rgba(4, 16, 38, 0.5);
+      animation: modalScale 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalScale {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      color: var(--white);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--yellow-400);
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      line-height: 1.48;
+      color: var(--slate-700);
+      background: var(--blue-50);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--blue-100);
+    }
+
+    .guide-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--blue-700);
+      color: var(--yellow-300);
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .dir-card {
+      background: var(--yellow-100);
+      border: 1.5px solid var(--yellow-400);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue-950);
+    }
+
+    .dir-arrow-big {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue-800);
+      color: var(--yellow-300);
+      font-size: 1.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .score-tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tier-chip {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* End Game Result Modal */
+    .result-banner {
+      background: linear-gradient(135deg, var(--blue-900) 0%, #1d4ed8 100%);
+      color: var(--white);
+      padding: 26px 24px 22px;
+      text-align: center;
+      border-bottom: 4px solid var(--yellow-400);
+    }
+
+    .trophy-circle {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--yellow-300), #f59e0b);
+      color: var(--blue-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.45);
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .result-headline {
+      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--yellow-300);
+      margin-bottom: 6px;
+    }
+
+    .result-sub {
+      font-size: 0.9rem;
+      color: var(--blue-100);
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .res-item {
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .res-item.full {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .res-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .res-val {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      margin-top: 3px;
+    }
+
+    .predikat-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .predikat-sb { background: var(--green-100); color: var(--green-700); border: 2px solid var(--green-500); }
+    .predikat-b  { background: var(--blue-100); color: var(--blue-800); border: 2px solid var(--blue-500); }
+    .predikat-c  { background: var(--yellow-100); color: #854d0e; border: 2px solid var(--yellow-500); }
+    .predikat-p  { background: var(--red-100); color: var(--red-600); border: 2px solid var(--red-500); }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 24px 24px;
+    }
+
+    /* ==========================================================================
+       8B. CERTIFICATE MODAL & PRINT STYLING
+       ========================================================================== */
+    .cert-modal-box {
+      max-width: 820px;
+    }
+
+    .certificate-paper {
+      position: relative;
+      background: linear-gradient(155deg, #ffffff 0%, #f8fbff 55%, #fefce8 100%);
+      border: 6px solid var(--blue-900);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(8, 28, 58, 0.18);
+      overflow: hidden;
+    }
+
+    .certificate-inner {
+      position: relative;
+      border: 2.5px solid var(--yellow-500);
+      border-radius: 12px;
+      padding: 26px 28px 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at top right, rgba(250, 204, 21, 0.14), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.1), transparent 45%);
+    }
+
+    .cert-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border: 4px solid var(--blue-800);
+      pointer-events: none;
+    }
+    .cert-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+    .cert-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+    .cert-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+    .cert-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
+
+    .cert-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      color: var(--yellow-300);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--yellow-400);
+      margin-bottom: 12px;
+    }
+
+    .cert-heading {
+      font-size: clamp(1.35rem, 3.2vw, 2rem);
+      font-weight: 900;
+      color: var(--blue-950);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .cert-subheading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--blue-700);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+
+    .cert-divider {
+      width: 140px;
+      height: 4px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-800), var(--yellow-400), var(--blue-800));
+    }
+
+    .cert-given-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-bottom: 6px;
+    }
+
+    .cert-student-name {
+      font-size: clamp(1.35rem, 3.5vw, 2.05rem);
+      font-weight: 900;
+      color: var(--blue-900);
+      border-bottom: 2.5px dashed var(--yellow-500);
+      display: inline-block;
+      padding: 2px 24px 6px;
+      margin-bottom: 8px;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .cert-class-line {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--blue-700);
+      margin-bottom: 12px;
+    }
+
+    .cert-desc {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--slate-700);
+      max-width: 600px;
+      margin: 0 auto 16px;
+      font-weight: 600;
+    }
+
+    .cert-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .cert-stat-box {
+      background: rgba(239, 246, 255, 0.92);
+      border: 1.5px solid var(--blue-200);
+      border-radius: 12px;
+      padding: 9px 8px;
+    }
+
+    .cert-stat-box.gold-box {
+      background: linear-gradient(135deg, var(--yellow-100), #ffffff);
+      border-color: var(--yellow-400);
+    }
+
+    .cert-stat-k {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    .cert-stat-v {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--blue-900);
+      margin-top: 3px;
+    }
+
+    .cert-footer-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--blue-100);
+    }
+
+    .cert-sign-col {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      font-weight: 700;
+    }
+
+    .cert-sign-line {
+      width: 150px;
+      max-width: 100%;
+      margin: 26px auto 5px;
+      border-bottom: 1.5px solid var(--blue-900);
+    }
+
+    .cert-sign-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--blue-900);
+    }
+
+    .cert-seal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cert-seal {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--yellow-300), #f59e0b);
+      border: 3px solid var(--blue-900);
+      box-shadow: 0 6px 16px rgba(234, 179, 8, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue-950);
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .cert-code-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      letter-spacing: 0.04em;
+    }
+
+    /* Print Mode: Hanya tampilkan Sertifikat secara rapi */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #certificate-paper, #certificate-paper * {
+        visibility: visible;
+      }
+      #certificate-paper {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        max-width: 100%;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE BREAKPOINTS (Tablet & Mobile Optimization)
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .word-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-container {
+        padding: 10px;
+      }
+      .menu-hero {
+        padding: 22px 16px 18px;
+      }
+      .menu-body {
+        padding: 18px 16px 20px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stat-card.progress-card {
+        grid-column: 1 / -1;
+      }
+      .board-panel, .words-panel {
+        padding: 12px;
+      }
+      .word-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-cell {
+        font-size: clamp(0.56rem, 2.5vw, 0.88rem);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .dir-grid, .score-tier-grid, .result-grid {
+        grid-template-columns: 1fr;
+      }
+      .certificate-inner {
+        padding: 18px 14px 16px;
+      }
+      .cert-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cert-footer-row {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .btn-sm {
+        padding: 8px 11px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .grid-cell {
+        font-size: 0.52rem;
+      }
+      .word-item {
+        font-size: 0.7rem;
+        padding: 7px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       BACKGROUND ILUSTRASI EKONOMI INTERNASIONAL (Globe, Kapal Kontainer, Pelabuhan)
+       ========================================================================= -->
+  <div class="scene-bg" aria-hidden="true">
+    <svg class="trade-backdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0b295a" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#06142e" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="goldGlow" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.1" />
+        </linearGradient>
+      </defs>
+
+      <!-- Globe Perdagangan Dunia (Kanan Atas) -->
+      <g class="spin-globe" transform="translate(1190, 210)">
+        <circle cx="0" cy="0" r="175" fill="none" stroke="#93c5fd" stroke-width="2" />
+        <ellipse cx="0" cy="0" rx="175" ry="62" fill="none" stroke="#93c5fd" stroke-width="1.6" />
+        <ellipse cx="0" cy="0" rx="175" ry="122" fill="none" stroke="#93c5fd" stroke-width="1.4" />
+        <ellipse cx="0" cy="0" rx="68" ry="175" fill="none" stroke="#93c5fd" stroke-width="1.6" />
+        <ellipse cx="0" cy="0" rx="126" ry="175" fill="none" stroke="#93c5fd" stroke-width="1.4" />
+        <line x1="-175" y1="0" x2="175" y2="0" stroke="#fde047" stroke-width="1.5" stroke-dasharray="6 6" />
+        <line x1="0" y1="-175" x2="0" y2="175" stroke="#93c5fd" stroke-width="1.5" />
+      </g>
+
+      <!-- Garis Rute Perdagangan Ekspor-Impor Global -->
+      <path class="dash-route" d="M 110 260 Q 560 40 1180 210" fill="none" stroke="#facc15" stroke-width="2.5" opacity="0.42" />
+      <path class="dash-route" d="M 240 520 Q 740 240 1320 430" fill="none" stroke="#93c5fd" stroke-width="2" opacity="0.34" />
+      <circle cx="110" cy="260" r="6" fill="#facc15" opacity="0.6" />
+      <circle cx="1180" cy="210" r="7" fill="#facc15" opacity="0.7" />
+      <circle cx="560" cy="148" r="5" fill="#ffffff" opacity="0.65" />
+
+      <!-- Pesawat Kargo (Ilustrasi Ekspor Udara) -->
+      <g class="float-slow" transform="translate(310, 128) rotate(-10)" opacity="0.28">
+        <path d="M0 14 L44 10 L62 0 L70 2 L58 14 L84 14 L92 8 L96 10 L90 18 L96 26 L92 28 L84 22 L58 22 L70 34 L62 36 L44 26 L0 22 Z" fill="#fde047" />
+      </g>
+
+      <!-- Siluet Pelabuhan & Crane Kontainer (Kiri Bawah) -->
+      <g opacity="0.26" transform="translate(20, 520)">
+        <!-- Dermaga -->
+        <rect x="0" y="195" width="460" height="36" fill="#93c5fd" rx="4" />
+        <!-- Crane 1 -->
+        <path d="M70 195 L90 60 L120 60 L140 195 M82 115 L128 115 M40 72 L240 48 L240 60 L40 82 Z" fill="none" stroke="#fde047" stroke-width="5" stroke-linejoin="round" />
+        <line x1="205" y1="54" x2="205" y2="128" stroke="#fde047" stroke-width="2.5" />
+        <rect x="184" y="128" width="42" height="22" fill="#facc15" rx="2" />
+        <!-- Crane 2 -->
+        <path d="M265 195 L282 88 L306 88 L322 195 M240 96 L405 76" fill="none" stroke="#bfdbfe" stroke-width="4.5" stroke-linejoin="round" />
+        <!-- Tumpukan Kontainer Pelabuhan -->
+        <rect x="16" y="165" width="46" height="28" fill="#facc15" rx="2" />
+        <rect x="16" y="135" width="46" height="28" fill="#60a5fa" rx="2" />
+        <rect x="336" y="165" width="52" height="28" fill="#60a5fa" rx="2" />
+        <rect x="392" y="165" width="52" height="28" fill="#facc15" rx="2" />
+        <rect x="364" y="135" width="52" height="28" fill="#ffffff" rx="2" />
+      </g>
+
+      <!-- Kapal Kontainer Ekspor-Impor (Kanan Bawah) -->
+      <g class="float-ship" opacity="0.3" transform="translate(880, 575)">
+        <!-- Lambung Kapal -->
+        <path d="M30 135 L465 135 L430 185 L68 185 Z" fill="#0f172a" stroke="#93c5fd" stroke-width="3" />
+        <path d="M46 155 L448 155" stroke="#facc15" stroke-width="4" />
+        <!-- Anjungan Kapal -->
+        <rect x="355" y="55" width="56" height="80" fill="#ffffff" rx="4" />
+        <rect x="364" y="68" width="38" height="14" fill="#1d4ed8" rx="2" />
+        <rect x="380" y="34" width="16" height="22" fill="#facc15" rx="2" />
+        <!-- Kontainer di atas Kapal -->
+        <rect x="82" y="103" width="60" height="30" fill="#facc15" rx="2" />
+        <rect x="146" y="103" width="60" height="30" fill="#60a5fa" rx="2" />
+        <rect x="210" y="103" width="60" height="30" fill="#ef4444" rx="2" />
+        <rect x="274" y="103" width="60" height="30" fill="#22c55e" rx="2" />
+        <rect x="114" y="71" width="60" height="30" fill="#ffffff" rx="2" />
+        <rect x="178" y="71" width="60" height="30" fill="#facc15" rx="2" />
+        <rect x="242" y="71" width="60" height="30" fill="#60a5fa" rx="2" />
+        <rect x="178" y="39" width="60" height="30" fill="#38bdf8" rx="2" />
+      </g>
+
+      <!-- Gelombang Laut Bawah -->
+      <path d="M0 745 Q 180 715 360 745 T 720 745 T 1080 745 T 1440 745 L 1440 900 L 0 900 Z" fill="url(#seaGrad)" />
+      <path d="M0 785 Q 200 760 400 785 T 800 785 T 1200 785 T 1440 785 L 1440 900 L 0 900 Z" fill="#071a38" opacity="0.65" />
+    </svg>
+  </div>
+
+  <!-- Canvas Konfeti Kemenangan -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Toast Feedback -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       MAIN APPLICATION CONTAINER
+       ========================================================================= -->
+  <main class="app-container">
+    <!-- =======================================================================
+         VIEW 1: HALAMAN MENU UTAMA
+         ======================================================================= -->
+    <section id="menu-view" class="view active" aria-label="Menu Utama">
+      <div class="menu-card">
+        <div class="menu-hero">
+          <div class="badge-row">
+            <span class="pill-badge gold">EKONOMI KELAS XII SMA</span>
+            <span class="pill-badge">FASE F • KURIKULUM MERDEKA</span>
+            <span class="pill-badge">PAPAN 20 × 20 • 20 ISTILAH</span>
+          </div>
+          <h1 class="menu-title">
+            WORD SEARCH CHALLENGE – <span>EKONOMI INTERNASIONAL</span>
+          </h1>
+          <p class="menu-subtitle">
+            Temukan 20 Istilah Penting dalam Perdagangan Internasional
+          </p>
+        </div>
+
+        <div class="menu-body">
+          <!-- Identitas Pembelajaran -->
+          <div class="identity-grid">
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Materi Pokok</div>
+                <div class="id-value">Ekonomi Internasional</div>
+              </div>
+            </div>
+
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Papan Huruf</div>
+                <div class="id-value">20 × 20 (400 Kotak)</div>
+              </div>
+            </div>
+
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Target &amp; Poin</div>
+                <div class="id-value">20 Kata × 5 = 100</div>
+              </div>
+            </div>
+
+            <div class="id-box">
+              <div class="id-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 19 12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div>
+                <div class="id-label">Arah Pencarian</div>
+                <div class="id-value">→ &nbsp; ↓ &nbsp; ↘ &nbsp; ↙</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Identitas Peserta Didik -->
+          <div class="student-form">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d55ad" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Data Peserta Didik
+            </h3>
+            <div class="form-row">
+              <div class="input-group">
+                <label for="student-class">Kelas</label>
+                <select id="student-class" class="input-field" aria-label="Pilih Kelas">
+                  <option value="">-- Pilih Kelas --</option>
+                  <option value="XII-1">XII-1</option>
+                  <option value="XII-2">XII-2</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="student-name">Nama Lengkap Peserta Didik</label>
+                <select id="student-name" class="input-field" aria-label="Pilih Nama Lengkap Peserta Didik" disabled>
+                  <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
+                </select>
+              </div>
+            </div>
+            <p class="form-error" id="form-error">
+              Mohon pilih Kelas dan Nama Peserta Didik terlebih dahulu sebelum memulai permainan.
+            </p>
+          </div>
+
+          <!-- Tombol Aksi Utama -->
+          <div class="menu-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-start-game">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              MULAI PERMAINAN
+            </button>
+            <button type="button" class="btn btn-blue btn-lg" id="btn-menu-guide">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              PETUNJUK
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: HALAMAN PERMAINAN WORD SEARCH 20 x 20
+         ======================================================================= -->
+    <section id="game-view" class="view" aria-label="Papan Permainan Word Search">
+      <!-- Header Informasi Game -->
+      <header class="game-header">
+        <div class="header-brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div class="header-title">WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL</div>
+            <div class="header-subtitle">Temukan 20 Istilah Penting dalam Perdagangan Internasional • Kelas XII Fase F</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="student-chip" id="header-student-info">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="display-student">Peserta Didik • XII</span>
+          </div>
+          <button type="button" class="audio-toggle" id="btn-audio-toggle" title="Aktifkan/Matikan Efek Suara" aria-label="Suara">
+            <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Baris Tombol Kontrol (Di luar Papan Permainan) -->
+      <nav class="controls-bar" aria-label="Kontrol Permainan">
+        <button type="button" class="btn btn-blue btn-sm" id="btn-game-guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          PETUNJUK
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-restart-game">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          ULANGI PERMAINAN
+        </button>
+        <button type="button" class="btn btn-warning btn-sm" id="btn-check-answers">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          CEK JAWABAN
+        </button>
+        <button type="button" class="btn btn-success btn-sm" id="btn-open-certificate" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          SERTIFIKAT
+        </button>
+        <button type="button" class="btn btn-white btn-sm" id="btn-back-menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          KEMBALI KE MENU
+        </button>
+      </nav>
+
+      <!-- Statistik & Progres Pencarian -->
+      <section class="stats-strip" aria-label="Statistik Permainan">
+        <div class="stat-card">
+          <div class="stat-label">Kata Ditemukan</div>
+          <div class="stat-value green"><span id="stat-found">0</span><small style="font-size:0.78rem; color:#64748b;">/ 20</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Belum Ditemukan</div>
+          <div class="stat-value orange"><span id="stat-remaining">20</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sisa Waktu (25 Menit)</div>
+          <div class="stat-value" id="stat-timer">25:00</div>
+        </div>
+        <div class="stat-card highlight-score">
+          <div class="stat-label">Nilai Otomatis</div>
+          <div class="stat-value"><span id="stat-score">0</span><small style="font-size:0.78rem; color:#64748b;">/ 100</small></div>
+        </div>
+        <div class="stat-card progress-card">
+          <div class="progress-wrap">
+            <span class="stat-label" style="margin:0;">Progres Pencarian</span>
+            <strong id="stat-percent" style="font-size:0.9rem; color:var(--blue-800);">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Area Utama: Papan 20x20 + Daftar 20 Kata -->
+      <div class="workspace">
+        <!-- Papan Huruf 20 x 20 -->
+        <div class="board-panel">
+          <div class="board-top-bar">
+            <div class="selection-preview" id="selection-preview">
+              Tarik huruf pertama hingga huruf terakhir
+            </div>
+            <div class="direction-hint-bar" title="Arah Pencarian yang Diperbolehkan">
+              <span>Arah:</span>
+              <span class="dir-pill">→</span>
+              <span class="dir-pill">↓</span>
+              <span class="dir-pill">↘</span>
+              <span class="dir-pill">↙</span>
+            </div>
+          </div>
+
+          <div class="grid-stage" id="grid-stage">
+            <div class="word-grid" id="word-grid" role="grid" aria-label="Papan Word Search 20 kali 20"></div>
+            <svg class="grid-overlay-svg" id="grid-overlay" viewBox="0 0 2000 2000" preserveAspectRatio="none"></svg>
+          </div>
+
+          <!-- Info Edukatif Istilah Ekonomi -->
+          <div class="fact-banner" id="fact-banner">
+            <span class="fact-badge">INFO EKONOMI</span>
+            <p class="fact-text" id="fact-text">
+              Pilih huruf pertama lalu geser kursor/jari ke huruf terakhir pada arah <strong>→, ↓, ↘, atau ↙</strong>. Setiap kata benar bernilai <strong>5 poin</strong>!
+            </p>
+          </div>
+        </div>
+
+        <!-- Panel Daftar 20 Kata Target -->
+        <aside class="words-panel" aria-label="Daftar 20 Kata yang Harus Dicari">
+          <div class="words-panel-header">
+            <h2>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d55ad" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Daftar 20 Istilah
+            </h2>
+            <span class="word-count-pill" id="word-list-badge">0 / 20</span>
+          </div>
+
+          <div class="space-note">
+            <strong>Catatan:</strong> Istilah 2 kata ditampilkan tanpa spasi di papan huruf (<em>NERACAPEMBAYARAN</em> &amp; <em>KEBIJAKANPROTEKSI</em>).
+          </div>
+
+          <ul class="word-list" id="word-list"></ul>
+
+          <!-- Banner setelah Cek Jawaban ditekan -->
+          <div class="reveal-summary-bar" id="reveal-summary-bar">
+            <p>Semua sisa jawaban telah ditandai dengan warna <strong>oranye</strong> pada papan huruf.</p>
+            <button type="button" class="btn btn-success btn-sm" id="btn-show-summary-after-reveal" style="width:100%;">
+              LIHAT RINGKASAN NILAI AKHIR
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: PETUNJUK PERMAINAN
+       ========================================================================= -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="guide-modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Petunjuk Permainan
+        </h3>
+        <button type="button" class="modal-close" data-close="guide-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-list">
+          <li><span class="guide-step">1</span><span>Amati daftar <strong>20 istilah Ekonomi Internasional</strong> yang tersedia di samping/bawah papan huruf berukuran <strong>20 × 20</strong>.</span></li>
+          <li><span class="guide-step">2</span><span>Klik/sentuh huruf pertama, lalu <strong>tarik atau geser</strong> hingga huruf terakhir dalam satu garis lurus. Di layar sentuh HP, kamu juga dapat mengetuk huruf pertama lalu mengetuk huruf terakhir!</span></li>
+          <li><span class="guide-step">3</span><span>Istilah yang terdiri dari dua kata ditulis <strong>tanpa spasi</strong>, yaitu <strong>NERACAPEMBAYARAN</strong> dan <strong>KEBIJAKANPROTEKSI</strong>.</span></li>
+          <li><span class="guide-step">4</span><span>Jika benar, kata otomatis ditandai warna <strong>hijau</strong>, dicoret dari daftar, mengeluarkan efek suara, dan menambah <strong>+5 poin</strong>. Jika salah, pilihan otomatis dibatalkan.</span></li>
+          <li><span class="guide-step">5</span><span>Waktu penyelesaian permainan adalah <strong>25 menit hitung mundur</strong>. Jika waktu habis, permainan berakhir otomatis dan nilai langsung dihitung.</span></li>
+        </ol>
+
+        <h4 style="font-size:0.9rem; font-weight:800; color:var(--blue-900); margin-bottom:8px;">4 Arah Pencarian yang Diperbolehkan (Tidak Terbalik &amp; Tidak Melengkung):</h4>
+        <div class="dir-grid">
+          <div class="dir-card"><span class="dir-arrow-big">→</span><span>Mendatar: kiri ke kanan</span></div>
+          <div class="dir-card"><span class="dir-arrow-big">↓</span><span>Menurun: atas ke bawah</span></div>
+          <div class="dir-card"><span class="dir-arrow-big">↘</span><span>Diagonal: kiri atas ke kanan bawah</span></div>
+          <div class="dir-card"><span class="dir-arrow-big">↙</span><span>Diagonal: kanan atas ke kiri bawah</span></div>
+        </div>
+
+        <h4 style="font-size:0.9rem; font-weight:800; color:var(--blue-900); margin-bottom:8px;">Sistem Penilaian Otomatis (Maksimal 100):</h4>
+        <div class="score-tier-grid">
+          <div class="tier-chip predikat-sb">90 – 100 : Sangat Baik</div>
+          <div class="tier-chip predikat-b">80 – 89 : Baik</div>
+          <div class="tier-chip predikat-c">70 – 79 : Cukup</div>
+          <div class="tier-chip predikat-p">0 – 69 : Perlu Belajar Lagi</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="guide-modal">
+          MENGERTI, SIAP BERMAIN!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: KONFIRMASI AKSI (Pengganti confirm() bawaan browser)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="confirm-title">Konfirmasi</h3>
+        <button type="button" class="modal-close" data-close="confirm-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="font-size:0.95rem; line-height:1.55; color:var(--slate-700); font-weight:600;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-white" data-close="confirm-modal">BATAL</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ok">YA, LANJUTKAN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: TAMPILAN AKHIR PERMAINAN (SKOR, PREDIKAT, WAKTU, MAIN LAGI)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-headline">
+    <div class="modal-box">
+      <div class="result-banner">
+        <div class="trophy-circle" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h2 class="result-headline" id="result-headline">
+          SELAMAT! KAMU BERHASIL MENYELESAIKAN WORD SEARCH EKONOMI INTERNASIONAL!
+        </h2>
+        <p class="result-sub" id="result-sub">
+          Ringkasan hasil belajar Ekonomi Kelas XII Fase F
+        </p>
+      </div>
+
+      <div class="modal-body">
+        <div class="result-grid">
+          <div class="res-item">
+            <div class="res-label">Nama Peserta Didik</div>
+            <div class="res-val" id="res-name">-</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Kelas</div>
+            <div class="res-val" id="res-class">-</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Jumlah Kata Ditemukan</div>
+            <div class="res-val" id="res-found">0 / 20</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Jumlah Jawaban Benar</div>
+            <div class="res-val" id="res-correct">0 Kata</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Total Nilai</div>
+            <div class="res-val" id="res-score" style="font-size:1.35rem; color:var(--green-700);">0</div>
+          </div>
+          <div class="res-item">
+            <div class="res-label">Waktu Penyelesaian</div>
+            <div class="res-val" id="res-time">00:00</div>
+          </div>
+          <div class="res-item full">
+            <div class="res-label">Predikat Hasil Permainan</div>
+            <div><span class="predikat-badge predikat-sb" id="res-predikat">Sangat Baik</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success btn-lg" id="btn-view-certificate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          LIHAT SERTIFIKAT
+        </button>
+        <button type="button" class="btn btn-white btn-lg" id="btn-result-menu">
+          KEMBALI KE MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: MENU SERTIFIKAT PENGHARGAAN (Tersedia Setelah Permainan Selesai)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="certificate-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+    <div class="modal-box cert-modal-box">
+      <div class="modal-header">
+        <h3 id="cert-modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          Sertifikat Penghargaan Peserta Didik
+        </h3>
+        <button type="button" class="modal-close" data-close="certificate-modal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="certificate-paper" id="certificate-paper">
+          <div class="certificate-inner">
+            <span class="cert-corner tl" aria-hidden="true"></span>
+            <span class="cert-corner tr" aria-hidden="true"></span>
+            <span class="cert-corner bl" aria-hidden="true"></span>
+            <span class="cert-corner br" aria-hidden="true"></span>
+
+            <div class="cert-top-badge">
+              <span>EKONOMI KELAS XII SMA • FASE F • KURIKULUM MERDEKA</span>
+            </div>
+
+            <h2 class="cert-heading">SERTIFIKAT PENGHARGAAN</h2>
+            <div class="cert-subheading">WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL</div>
+            <div class="cert-divider"></div>
+
+            <div class="cert-given-label">Diberikan dengan bangga kepada:</div>
+            <div class="cert-student-name" id="cert-name">Nama Peserta Didik</div>
+            <div class="cert-class-line">Kelas <span id="cert-class">XII-1</span></div>
+
+            <p class="cert-desc" id="cert-desc">
+              Telah berhasil menyelesaikan tantangan pembelajaran interaktif <strong>Word Search Challenge – Ekonomi Internasional</strong> pada materi <em>Perdagangan Internasional</em> dengan capaian hasil sebagai berikut:
+            </p>
+
+            <div class="cert-stats-row">
+              <div class="cert-stat-box">
+                <div class="cert-stat-k">Kata Ditemukan</div>
+                <div class="cert-stat-v" id="cert-found">20 / 20</div>
+              </div>
+              <div class="cert-stat-box gold-box">
+                <div class="cert-stat-k">Total Nilai</div>
+                <div class="cert-stat-v" id="cert-score" style="color:var(--green-700);">100</div>
+              </div>
+              <div class="cert-stat-box">
+                <div class="cert-stat-k">Waktu</div>
+                <div class="cert-stat-v" id="cert-time">00:00</div>
+              </div>
+              <div class="cert-stat-box gold-box">
+                <div class="cert-stat-k">Predikat</div>
+                <div class="cert-stat-v" id="cert-predikat">Sangat Baik</div>
+              </div>
+            </div>
+
+            <div class="cert-footer-row">
+              <div class="cert-sign-col">
+                <div>Tanggal Penyelesaian</div>
+                <div class="cert-sign-name" id="cert-date" style="margin-top:4px;">-</div>
+                <div class="cert-sign-line"></div>
+                <div>Guru Mata Pelajaran Ekonomi</div>
+              </div>
+
+              <div class="cert-seal-wrap">
+                <div class="cert-seal" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span style="font-size:0.62rem; margin-top:2px;">LULUS</span>
+                </div>
+                <div class="cert-code-meta" id="cert-code">ID: EKO-XII-2026-0000</div>
+              </div>
+
+              <div class="cert-sign-col">
+                <div>Peserta Didik</div>
+                <div style="margin-top:4px; visibility:hidden;">-</div>
+                <div class="cert-sign-line"></div>
+                <div class="cert-sign-name" id="cert-sign-student">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-download-cert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          UNDUH SERTIFIKAT (PNG)
+        </button>
+        <button type="button" class="btn btn-blue" id="btn-print-cert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          CETAK SERTIFIKAT
+        </button>
+        <button type="button" class="btn btn-white" id="btn-cert-back-result">
+          KEMBALI KE HASIL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT GAME ENGINE (100% Self-Contained & Offline Ready)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. DATA 20 ISTILAH EKONOMI INTERNASIONAL (KELAS XII FASE F)
+         ======================================================================= */
+      const GRID_SIZE = 20;
+      const POINTS_PER_WORD = 5;
+      const TIME_LIMIT_SECONDS = 25 * 60; // Batas waktu 25 menit (1500 detik) hitung mundur
+
+      // Daftar Nama Peserta Didik per Kelas
+      const STUDENTS_BY_CLASS = {
+        'XII-1': [
+          'Ahmad Juber Hayoto',
+          'Fara Anggraini Leuly',
+          'Gea Gamela Rehena',
+          'Ismail Ilihelu',
+          'Julianti Suailo',
+          'La Bayu Kusuma',
+          'Mahradil Serumena',
+          'Mamang Syedina L. N',
+          'Moh. Fahri Tamatayo',
+          'Moh. Mufti Alif Silawane',
+          'Narmi Tehuayo',
+          'Nasrul Keiya',
+          'Putri Mukmaina Duwila',
+          'Ristia Nur Suailo',
+          'Sehat Yahelissa',
+          'Sintia Falate',
+          'Siti Fatma Keiya'
+        ],
+        'XII-2': [
+          'Ahmad Fahri Kelihu',
+          'Alfian Manuputy',
+          'Basna Yahelissa',
+          'Dinda Sari Ode',
+          'Fitri Kohunussa',
+          'Julkifli Leuly',
+          'Lesnussa Tehuayo',
+          'Kartini Suailo',
+          'M. Yasin Silawane',
+          'Maharani Laitupa',
+          'Mirjan Hayoto',
+          'Nabil Alif Yahelissa',
+          'Najira Ode',
+          'Nilam Mahu',
+          'Sair Huli Hulis',
+          'Siska Sasrianti Rahail',
+          'Wa Ode Sindi',
+          'Widya Kohilay'
+        ]
+      };
+
+      const TERMS_DATA = [
+        {
+          id: 1,
+          display: 'EKSPOR',
+          clean: 'EKSPOR',
+          info: 'Kegiatan menjual dan mengirimkan barang atau jasa dari dalam negeri ke luar negeri untuk memperoleh devisa.'
+        },
+        {
+          id: 2,
+          display: 'IMPOR',
+          clean: 'IMPOR',
+          info: 'Kegiatan membeli dan memasukkan barang atau jasa dari luar negeri ke dalam wilayah pabean dalam negeri.'
+        },
+        {
+          id: 3,
+          display: 'PERDAGANGAN',
+          clean: 'PERDAGANGAN',
+          info: 'Proses tukar-menukar barang dan jasa antarnegara berdasarkan kesepakatan bersama untuk memenuhi kebutuhan.'
+        },
+        {
+          id: 4,
+          display: 'INTERNASIONAL',
+          clean: 'INTERNASIONAL',
+          info: 'Lingkup kerja sama dan hubungan ekonomi yang melampaui batas wilayah satu negara dengan negara lain.'
+        },
+        {
+          id: 5,
+          display: 'DEVISA',
+          clean: 'DEVISA',
+          info: 'Semua barang atau valuta asing yang dapat digunakan sebagai alat pembayaran internasional yang sah.'
+        },
+        {
+          id: 6,
+          display: 'KURS',
+          clean: 'KURS',
+          info: 'Nilai tukar mata uang suatu negara yang dinyatakan terhadap mata uang negara lain.'
+        },
+        {
+          id: 7,
+          display: 'VALUTA',
+          clean: 'VALUTA',
+          info: 'Mata uang yang dipakai dan diakui dalam transaksi perdagangan serta keuangan lintas negara.'
+        },
+        {
+          id: 8,
+          display: 'DOLAR',
+          clean: 'DOLAR',
+          info: 'Salah satu mata uang kuat dunia (hard currency) yang paling sering digunakan dalam transaksi ekspor-impor global.'
+        },
+        {
+          id: 9,
+          display: 'NERACA PEMBAYARAN',
+          clean: 'NERACAPEMBAYARAN',
+          info: 'Catatan sistematis seluruh transaksi ekonomi antara penduduk suatu negara dengan negara lain dalam periode tertentu.'
+        },
+        {
+          id: 10,
+          display: 'TARIF',
+          clean: 'TARIF',
+          info: 'Pajak atau bea masuk yang dikenakan pemerintah terhadap barang impor untuk melindungi industri dalam negeri.'
+        },
+        {
+          id: 11,
+          display: 'REGIONAL',
+          clean: 'REGIONAL',
+          info: 'Kerja sama ekonomi antarnegara yang berada dalam satu kawasan geografis tertentu, seperti Asia Tenggara.'
+        },
+        {
+          id: 12,
+          display: 'KEBIJAKAN PROTEKSI',
+          clean: 'KEBIJAKANPROTEKSI',
+          info: 'Kebijakan pemerintah untuk melindungi produsen domestik dari persaingan barang impor melalui tarif, kuota, atau subsidi.'
+        },
+        {
+          id: 13,
+          display: 'TRANSAKSI',
+          clean: 'TRANSAKSI',
+          info: 'Aktivitas pertukaran ekonomi berupa jual beli barang, jasa, atau modal antar pelaku ekonomi lintas negara.'
+        },
+        {
+          id: 14,
+          display: 'ORGANISASI',
+          clean: 'ORGANISASI',
+          info: 'Wadah kerja sama internasional seperti WTO, IMF, atau APEC yang mengatur dan memfasilitasi ekonomi global.'
+        },
+        {
+          id: 15,
+          display: 'ASEAN',
+          clean: 'ASEAN',
+          info: 'Perhimpunan bangsa-bangsa Asia Tenggara yang menjalin kerja sama ekonomi regional termasuk AFTA dan MEA.'
+        },
+        {
+          id: 16,
+          display: 'EKONOMI',
+          clean: 'EKONOMI',
+          info: 'Ilmu dan aktivitas pengelolaan sumber daya untuk memenuhi kebutuhan manusia melalui produksi, distribusi, dan konsumsi.'
+        },
+        {
+          id: 17,
+          display: 'BILATERAL',
+          clean: 'BILATERAL',
+          info: 'Kerja sama perdagangan atau perjanjian ekonomi yang melibatkan tepat dua negara.'
+        },
+        {
+          id: 18,
+          display: 'INVESTASI',
+          clean: 'INVESTASI',
+          info: 'Penanaman modal asing atau domestik pada sektor produktif guna mendorong pertumbuhan ekonomi.'
+        },
+        {
+          id: 19,
+          display: 'DUMPING',
+          clean: 'DUMPING',
+          info: 'Kebijakan menjual barang di pasar luar negeri dengan harga lebih murah daripada harga di pasar dalam negeri.'
+        },
+        {
+          id: 20,
+          display: 'MULTILATERAL',
+          clean: 'MULTILATERAL',
+          info: 'Kerja sama ekonomi internasional yang melibatkan lebih dari dua negara tanpa terbatas satu kawasan saja.'
+        }
+      ];
+
+      // 4 Arah Pencarian Resmi (TIDAK BOLEH TERBALIK, TIDAK BOLEH MELENGKUNG)
+      const ALLOWED_DIRECTIONS = [
+        { name: 'RIGHT', dr: 0, dc: 1 },            // Mendatar kiri -> kanan (→)
+        { name: 'DOWN', dr: 1, dc: 0 },             // Menurun atas -> bawah (↓)
+        { name: 'DIAG_DOWN_RIGHT', dr: 1, dc: 1 },  // Diagonal kiri atas -> kanan bawah (↘)
+        { name: 'DIAG_DOWN_LEFT', dr: 1, dc: -1 }   // Diagonal kanan atas -> kiri bawah (↙)
+      ];
+
+      /* =======================================================================
+         2. STATE APLIKASI
+         ======================================================================= */
+      const state = {
+        studentName: '',
+        studentClass: '',
+        grid: [],              // Matriks 20x20 berisi 1 huruf kapital per kotak
+        placements: [],        // Metadata posisi setiap 20 kata pada papan
+        foundIds: new Set(),   // ID kata yang berhasil ditemukan pemain
+        revealedIds: new Set(),// ID kata yang dibuka melalui tombol Cek Jawaban
+        score: 0,
+        elapsedSeconds: 0,
+        remainingSeconds: TIME_LIMIT_SECONDS,
+        timerInterval: null,
+        isPaused: false,
+        isGameEnded: false,
+        timedOut: false,
+        soundEnabled: true,
+        completedAll: false,
+        completedAt: null,
+        certificateCode: '',
+
+        // State interaksi mouse / sentuh
+        isDragging: false,
+        startCell: null,
+        currentPath: [],
+        tapStartCell: null,    // Mode ketuk huruf pertama -> ketuk huruf terakhir
+
+        // Callback modal konfirmasi
+        confirmCallback: null
+      };
+
+      /* =======================================================================
+         3. ELEMEN DOM
+         ======================================================================= */
+      const els = {
+        menuView: document.getElementById('menu-view'),
+        gameView: document.getElementById('game-view'),
+        studentNameInput: document.getElementById('student-name'),
+        studentClassInput: document.getElementById('student-class'),
+        formError: document.getElementById('form-error'),
+
+        displayStudent: document.getElementById('display-student'),
+        wordGrid: document.getElementById('word-grid'),
+        gridStage: document.getElementById('grid-stage'),
+        gridOverlay: document.getElementById('grid-overlay'),
+        wordList: document.getElementById('word-list'),
+        wordListBadge: document.getElementById('word-list-badge'),
+        selectionPreview: document.getElementById('selection-preview'),
+        factText: document.getElementById('fact-text'),
+        revealSummaryBar: document.getElementById('reveal-summary-bar'),
+
+        statFound: document.getElementById('stat-found'),
+        statRemaining: document.getElementById('stat-remaining'),
+        statTimer: document.getElementById('stat-timer'),
+        statScore: document.getElementById('stat-score'),
+        statPercent: document.getElementById('stat-percent'),
+        progressFill: document.getElementById('progress-fill'),
+
+        toastContainer: document.getElementById('toast-container'),
+        confettiCanvas: document.getElementById('confetti-canvas'),
+
+        // Tombol
+        btnStartGame: document.getElementById('btn-start-game'),
+        btnMenuGuide: document.getElementById('btn-menu-guide'),
+        btnGameGuide: document.getElementById('btn-game-guide'),
+        btnRestartGame: document.getElementById('btn-restart-game'),
+        btnCheckAnswers: document.getElementById('btn-check-answers'),
+        btnOpenCertificate: document.getElementById('btn-open-certificate'),
+        btnBackMenu: document.getElementById('btn-back-menu'),
+        btnAudioToggle: document.getElementById('btn-audio-toggle'),
+        iconSoundOn: document.getElementById('icon-sound-on'),
+        iconSoundOff: document.getElementById('icon-sound-off'),
+        btnShowSummaryAfterReveal: document.getElementById('btn-show-summary-after-reveal'),
+
+        // Modal Konfirmasi
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
+        // Modal Petunjuk
+        guideModal: document.getElementById('guide-modal'),
+
+        // Modal Hasil Akhir
+        resultModal: document.getElementById('result-modal'),
+        resultHeadline: document.getElementById('result-headline'),
+        resultSub: document.getElementById('result-sub'),
+        resName: document.getElementById('res-name'),
+        resClass: document.getElementById('res-class'),
+        resFound: document.getElementById('res-found'),
+        resCorrect: document.getElementById('res-correct'),
+        resScore: document.getElementById('res-score'),
+        resTime: document.getElementById('res-time'),
+        resPredikat: document.getElementById('res-predikat'),
+        btnViewCertificate: document.getElementById('btn-view-certificate'),
+        btnResultMenu: document.getElementById('btn-result-menu'),
+
+        // Modal Sertifikat
+        certificateModal: document.getElementById('certificate-modal'),
+        certName: document.getElementById('cert-name'),
+        certClass: document.getElementById('cert-class'),
+        certDesc: document.getElementById('cert-desc'),
+        certFound: document.getElementById('cert-found'),
+        certScore: document.getElementById('cert-score'),
+        certTime: document.getElementById('cert-time'),
+        certPredikat: document.getElementById('cert-predikat'),
+        certDate: document.getElementById('cert-date'),
+        certCode: document.getElementById('cert-code'),
+        certSignStudent: document.getElementById('cert-sign-student'),
+        btnDownloadCert: document.getElementById('btn-download-cert'),
+        btnPrintCert: document.getElementById('btn-print-cert'),
+        btnCertBackResult: document.getElementById('btn-cert-back-result')
+      };
+
+      /* =======================================================================
+         4. WEB AUDIO API SOUND ENGINE (Berfungsi 100% Offline Tanpa File Eksternal)
+         ======================================================================= */
+      let audioCtx = null;
+
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, startTime, duration, type, volume) {
+        const ctx = getAudioContext();
+        if (!ctx || !state.soundEnabled) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.16, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        } catch (err) {
+          // Abaikan jika browser memblokir audio
+        }
+      }
+
+      function playCorrectSound() {
+        const ctx = getAudioContext();
+        if (!ctx || !state.soundEnabled) return;
+        const now = ctx.currentTime;
+        playTone(523.25, now, 0.14, 'triangle', 0.18);        // C5
+        playTone(659.25, now + 0.08, 0.16, 'triangle', 0.18); // E5
+        playTone(783.99, now + 0.16, 0.28, 'sine', 0.2);      // G5
+        playTone(1046.5, now + 0.24, 0.32, 'sine', 0.16);     // C6
+      }
+
+      function playWrongSound() {
+        const ctx = getAudioContext();
+        if (!ctx || !state.soundEnabled) return;
+        const now = ctx.currentTime;
+        playTone(230, now, 0.14, 'sawtooth', 0.08);
+        playTone(185, now + 0.1, 0.18, 'sawtooth', 0.08);
+      }
+
+      function playVictorySound() {
+        const ctx = getAudioContext();
+        if (!ctx || !state.soundEnabled) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.33, 0.48, 0.58];
+        const durs  = [0.14, 0.14, 0.14, 0.2, 0.12, 0.55];
+        notes.forEach((n, idx) => {
+          playTone(n, now + times[idx], durs[idx], 'triangle', 0.2);
+        });
+      }
+
+      /* =======================================================================
+         5. GENERATOR PAPAN 20 × 20 (JAMINAN 100% SEMUA 20 KATA TERPASANG BENAR)
+         ======================================================================= */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function canPlaceWord(grid, word, row, col, dr, dc) {
+        const len = word.length;
+        const endRow = row + dr * (len - 1);
+        const endCol = col + dc * (len - 1);
+
+        if (endRow < 0 || endRow >= GRID_SIZE || endCol < 0 || endCol >= GRID_SIZE) {
+          return false;
+        }
+
+        for (let i = 0; i < len; i++) {
+          const r = row + dr * i;
+          const c = col + dc * i;
+          const existing = grid[r][c];
+          if (existing !== '' && existing !== word[i]) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function generateBoard() {
+        const MAX_BOARD_ATTEMPTS = 120;
+
+        // Urutkan dari kata terpanjang agar 100% berhasil terpasang tanpa bentrok
+        const sortedTerms = TERMS_DATA.slice().sort((a, b) => b.clean.length - a.clean.length);
+
+        for (let attempt = 0; attempt < MAX_BOARD_ATTEMPTS; attempt++) {
+          const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+          const placements = [];
+          const dirUsage = { RIGHT: 0, DOWN: 0, DIAG_DOWN_RIGHT: 0, DIAG_DOWN_LEFT: 0 };
+          let allPlaced = true;
+
+          for (let tIdx = 0; tIdx < sortedTerms.length; tIdx++) {
+            const term = sortedTerms[tIdx];
+            const word = term.clean;
+            const len = word.length;
+
+            // Seimbangkan variasi 4 arah dengan tetap acak
+            const dirsOrdered = shuffleArray(ALLOWED_DIRECTIONS).sort(
+              (a, b) => dirUsage[a.name] - dirUsage[b.name]
+            );
+
+            let placedThisWord = false;
+
+            for (let dIdx = 0; dIdx < dirsOrdered.length && !placedThisWord; dIdx++) {
+              const dir = dirsOrdered[dIdx];
+              const minRow = 0;
+              const maxRow = dir.dr === 0 ? GRID_SIZE - 1 : GRID_SIZE - len;
+              const minCol = dir.dc === -1 ? len - 1 : 0;
+              const maxCol = dir.dc === 1 ? GRID_SIZE - len : GRID_SIZE - 1;
+
+              // Kumpulkan semua posisi awal yang valid lalu acak
+              const candidates = [];
+              for (let r = minRow; r <= maxRow; r++) {
+                for (let c = minCol; c <= maxCol; c++) {
+                  if (canPlaceWord(grid, word, r, c, dir.dr, dir.dc)) {
+                    // Hitung jumlah persilangan huruf yang cocok agar puzzle terasa natural
+                    let overlap = 0;
+                    for (let i = 0; i < len; i++) {
+                      if (grid[r + dir.dr * i][c + dir.dc * i] === word[i]) overlap++;
+                    }
+                    candidates.push({ r, c, overlap });
+                  }
+                }
+              }
+
+              if (candidates.length > 0) {
+                const shuffledCandidates = shuffleArray(candidates);
+                // Prioritaskan sedikit persilangan jika tersedia (maks 2 huruf), atau acak murni
+                const preferred = shuffledCandidates.find((cand) => cand.overlap === 1) || shuffledCandidates[0];
+
+                const cells = [];
+                for (let i = 0; i < len; i++) {
+                  const rr = preferred.r + dir.dr * i;
+                  const cc = preferred.c + dir.dc * i;
+                  grid[rr][cc] = word[i];
+                  cells.push({ r: rr, c: cc });
+                }
+
+                placements.push({
+                  id: term.id,
+                  display: term.display,
+                  clean: term.clean,
+                  info: term.info,
+                  startRow: preferred.r,
+                  startCol: preferred.c,
+                  dr: dir.dr,
+                  dc: dir.dc,
+                  cells: cells
+                });
+
+                dirUsage[dir.name]++;
+                placedThisWord = true;
+              }
+            }
+
+            if (!placedThisWord) {
+              allPlaced = false;
+              break;
+            }
+          }
+
+          if (allPlaced && placements.length === TERMS_DATA.length) {
+            // Isi seluruh kotak kosong dengan huruf kapital acak (A-Z)
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid[r][c] === '') {
+                  grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+                }
+              }
+            }
+
+            // Verifikasi akhir bahwa seluruh 20 kata utuh di grid 20x20
+            const verified = placements.every((p) => {
+              const built = p.cells.map((cell) => grid[cell.r][cell.c]).join('');
+              return built === p.clean;
+            });
+
+            if (verified) {
+              // Urutkan kembali sesuai nomor daftar 1..20
+              placements.sort((a, b) => a.id - b.id);
+              return { grid, placements };
+            }
+          }
+        }
+
+        // Fallback deterministik (sebagai pengaman absolut apabila acak ekstrem gagal)
+        const fallbackGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+        const fallbackPlacements = [];
+        TERMS_DATA.forEach((term, idx) => {
+          const cells = [];
+          for (let c = 0; c < term.clean.length; c++) {
+            fallbackGrid[idx][c] = term.clean[c];
+            cells.push({ r: idx, c });
+          }
+          fallbackPlacements.push({
+            id: term.id,
+            display: term.display,
+            clean: term.clean,
+            info: term.info,
+            startRow: idx,
+            startCol: 0,
+            dr: 0,
+            dc: 1,
+            cells
+          });
+        });
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!fallbackGrid[r][c]) {
+              fallbackGrid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+            }
+          }
+        }
+        return { grid: fallbackGrid, placements: fallbackPlacements };
+      }
+
+      /* =======================================================================
+         6. RENDERING PAPAN 20×20, OVERLAY GARIS, DAN DAFTAR 20 KATA
+         ======================================================================= */
+      function renderGrid() {
+        els.wordGrid.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+            cell.textContent = state.grid[r][c];
+            cell.setAttribute('role', 'gridcell');
+            fragment.appendChild(cell);
+          }
+        }
+
+        els.wordGrid.appendChild(fragment);
+        renderOverlayLines();
+      }
+
+      function renderWordList() {
+        els.wordList.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+
+        TERMS_DATA.forEach((term) => {
+          const li = document.createElement('li');
+          li.className = 'word-item';
+          li.id = 'word-item-' + term.id;
+          li.title = term.display + (term.display !== term.clean ? ' (di papan: ' + term.clean + ')' : '');
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'word-num';
+          numSpan.textContent = String(term.id);
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'word-label';
+          textSpan.textContent = term.display;
+
+          li.appendChild(numSpan);
+          li.appendChild(textSpan);
+          fragment.appendChild(li);
+        });
+
+        els.wordList.appendChild(fragment);
+      }
+
+      function getCellElement(r, c) {
+        return els.wordGrid.children[r * GRID_SIZE + c] || null;
+      }
+
+      function createSvgLine(startCell, endCell, className) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        const x1 = (startCell.c + 0.5) * 100;
+        const y1 = (startCell.r + 0.5) * 100;
+        const x2 = (endCell.c + 0.5) * 100;
+        const y2 = (endCell.r + 0.5) * 100;
+        line.setAttribute('x1', String(x1));
+        line.setAttribute('y1', String(y1));
+        line.setAttribute('x2', String(x2));
+        line.setAttribute('y2', String(y2));
+        line.setAttribute('stroke-width', '72');
+        line.setAttribute('class', className);
+        return line;
+      }
+
+      function renderOverlayLines() {
+        els.gridOverlay.innerHTML = '';
+
+        // 1. Garis hijau untuk kata yang ditemukan pemain
+        state.placements.forEach((p) => {
+          if (state.foundIds.has(p.id) && p.foundCells && p.foundCells.length > 0) {
+            const first = p.foundCells[0];
+            const last = p.foundCells[p.foundCells.length - 1];
+            els.gridOverlay.appendChild(createSvgLine(first, last, 'found-stroke'));
+          } else if (state.revealedIds.has(p.id)) {
+            const first = p.cells[0];
+            const last = p.cells[p.cells.length - 1];
+            els.gridOverlay.appendChild(createSvgLine(first, last, 'revealed-stroke'));
+          }
+        });
+
+        // 2. Garis aktif saat pemain sedang menyeret kursor/jari
+        if (state.currentPath.length > 0) {
+          const first = state.currentPath[0];
+          const last = state.currentPath[state.currentPath.length - 1];
+          els.gridOverlay.appendChild(createSvgLine(first, last, 'active-stroke'));
+        }
+      }
+
+      /* =======================================================================
+         7. LOGIKA SELEKSI HURUF (MENDUKUNG MOUSE DRAG, TOUCH SWIPE, & TAP-TO-TAP)
+         ======================================================================= */
+      function computeSnappedPath(start, end) {
+        const drRaw = end.r - start.r;
+        const dcRaw = end.c - start.c;
+
+        if (drRaw === 0 && dcRaw === 0) {
+          return [{ r: start.r, c: start.c }];
+        }
+
+        // Hitung sudut tarikan untuk mengunci ke 4 arah resmi: → (0°), ↘ (45°), ↓ (90°), ↙ (135°)
+        const angleDeg = (Math.atan2(drRaw, dcRaw) * 180) / Math.PI;
+
+        let dir = null;
+        let steps = 0;
+
+        if (angleDeg >= -22.5 && angleDeg < 22.5 && dcRaw > 0) {
+          dir = ALLOWED_DIRECTIONS[0]; // →
+          steps = dcRaw;
+        } else if (angleDeg >= 22.5 && angleDeg < 67.5 && drRaw > 0 && dcRaw > 0) {
+          dir = ALLOWED_DIRECTIONS[2]; // ↘
+          steps = Math.round((drRaw + dcRaw) / 2);
+        } else if (angleDeg >= 67.5 && angleDeg < 112.5 && drRaw > 0) {
+          dir = ALLOWED_DIRECTIONS[1]; // ↓
+          steps = drRaw;
+        } else if (angleDeg >= 112.5 && angleDeg <= 157.5 && drRaw > 0 && dcRaw < 0) {
+          dir = ALLOWED_DIRECTIONS[3]; // ↙
+          steps = Math.round((drRaw - dcRaw) / 2);
+        } else {
+          // Arah terbalik tidak diizinkan -> tampilkan huruf awal saja
+          return [{ r: start.r, c: start.c }];
+        }
+
+        const path = [];
+        for (let i = 0; i <= steps; i++) {
+          const r = start.r + dir.dr * i;
+          const c = start.c + dir.dc * i;
+          if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) break;
+          path.push({ r, c });
+        }
+        return path;
+      }
+
+      function clearSelectionVisuals() {
+        const prevSelected = els.wordGrid.querySelectorAll('.grid-cell.selected');
+        prevSelected.forEach((el) => el.classList.remove('selected'));
+      }
+
+      function clearTapAnchorVisual() {
+        const prevAnchor = els.wordGrid.querySelectorAll('.grid-cell.tap-anchor');
+        prevAnchor.forEach((el) => el.classList.remove('tap-anchor'));
+      }
+
+      function updateSelectionVisuals(path) {
+        clearSelectionVisuals();
+        let wordText = '';
+
+        path.forEach((pos) => {
+          const cellEl = getCellElement(pos.r, pos.c);
+          if (cellEl) {
+            cellEl.classList.add('selected');
+            wordText += state.grid[pos.r][pos.c];
+          }
+        });
+
+        if (wordText.length > 0) {
+          els.selectionPreview.textContent = wordText;
+          els.selectionPreview.className = 'selection-preview active';
+        } else {
+          els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+          els.selectionPreview.className = 'selection-preview';
+        }
+
+        renderOverlayLines();
+      }
+
+      function getCellFromPoint(clientX, clientY) {
+        const target = document.elementFromPoint(clientX, clientY);
+        if (!target) return null;
+        const cellEl = target.closest('.grid-cell');
+        if (!cellEl || !els.wordGrid.contains(cellEl)) return null;
+        return {
+          r: parseInt(cellEl.dataset.row, 10),
+          c: parseInt(cellEl.dataset.col, 10)
+        };
+      }
+
+      function handlePointerStart(clientX, clientY) {
+        if (state.isGameEnded || state.isPaused) return;
+        const cell = getCellFromPoint(clientX, clientY);
+        if (!cell) return;
+
+        // Pastikan Web Audio siap saat interaksi pertama pengguna
+        getAudioContext();
+
+        state.isDragging = true;
+        state.startCell = cell;
+        state.currentPath = [cell];
+        updateSelectionVisuals(state.currentPath);
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!state.isDragging || !state.startCell || state.isGameEnded) return;
+        const cell = getCellFromPoint(clientX, clientY);
+        if (!cell) return;
+
+        const path = computeSnappedPath(state.startCell, cell);
+        state.currentPath = path;
+        updateSelectionVisuals(path);
+      }
+
+      function handlePointerEnd() {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+
+        const path = state.currentPath.slice();
+
+        // Jika pemain hanya mengetuk 1 kotak (bukan menyeret) -> aktifkan mode ketuk 2 titik ramah layar sentuh
+        if (path.length === 1) {
+          const tapped = path[0];
+          if (!state.tapStartCell) {
+            state.tapStartCell = tapped;
+            clearSelectionVisuals();
+            clearTapAnchorVisual();
+            const anchorEl = getCellElement(tapped.r, tapped.c);
+            if (anchorEl) anchorEl.classList.add('tap-anchor');
+            els.selectionPreview.textContent =
+              state.grid[tapped.r][tapped.c] + ' — ketuk huruf terakhir (→ ↓ ↘ ↙)';
+            els.selectionPreview.className = 'selection-preview active';
+            state.currentPath = [];
+            renderOverlayLines();
+            return;
+          } else {
+            // Ketukan kedua: jika mengetuk kotak yang sama -> batalkan pilihan
+            if (state.tapStartCell.r === tapped.r && state.tapStartCell.c === tapped.c) {
+              state.tapStartCell = null;
+              clearTapAnchorVisual();
+              clearSelectionVisuals();
+              state.currentPath = [];
+              els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+              els.selectionPreview.className = 'selection-preview';
+              renderOverlayLines();
+              return;
+            }
+            // Bentuk jalur lurus dari ketukan pertama ke ketukan kedua
+            const tapPath = computeSnappedPath(state.tapStartCell, tapped);
+            state.tapStartCell = null;
+            clearTapAnchorVisual();
+            state.currentPath = [];
+            clearSelectionVisuals();
+            if (tapPath.length >= 2) {
+              evaluateSelection(tapPath);
+            } else {
+              flashWrongSelection([tapped]);
+            }
+            return;
+          }
+        }
+
+        // Jika pemain menyeret minimal 2 huruf -> periksa jawaban otomatis
+        state.tapStartCell = null;
+        clearTapAnchorVisual();
+        state.currentPath = [];
+        clearSelectionVisuals();
+        evaluateSelection(path);
+      }
+
+      /* =======================================================================
+         8. PEMERIKSAAN JAWABAN OTOMATIS & SISTEM SKOR
+         ======================================================================= */
+      function evaluateSelection(path) {
+        if (!path || path.length < 2) {
+          renderOverlayLines();
+          return;
+        }
+
+        // Pastikan jalur benar-benar sesuai 1 dari 4 arah yang diperbolehkan
+        const dr = Math.sign(path[1].r - path[0].r);
+        const dc = Math.sign(path[1].c - path[0].c);
+        const isAllowedDir = ALLOWED_DIRECTIONS.some((d) => d.dr === dr && d.dc === dc);
+
+        if (!isAllowedDir) {
+          flashWrongSelection(path);
+          return;
+        }
+
+        const selectedWord = path.map((p) => state.grid[p.r][p.c]).join('');
+
+        // Cari kata target yang cocok dan BELUM pernah ditemukan atau dibuka
+        const matchedPlacement = state.placements.find(
+          (p) => p.clean === selectedWord && !state.foundIds.has(p.id) && !state.revealedIds.has(p.id)
+        );
+
+        if (matchedPlacement) {
+          // Jawaban Benar!
+          state.foundIds.add(matchedPlacement.id);
+          matchedPlacement.foundCells = path;
+          state.score = state.foundIds.size * POINTS_PER_WORD;
+
+          // Tandai kotak huruf warna hijau + animasi pop
+          path.forEach((pos, idx) => {
+            const cellEl = getCellElement(pos.r, pos.c);
+            if (cellEl) {
+              cellEl.classList.add('found');
+              setTimeout(() => {
+                cellEl.classList.add('just-found');
+                setTimeout(() => cellEl.classList.remove('just-found'), 560);
+              }, idx * 24);
+            }
+          });
+
+          // Coret kata dari daftar pencarian
+          const wordItemEl = document.getElementById('word-item-' + matchedPlacement.id);
+          if (wordItemEl) {
+            wordItemEl.classList.add('found', 'pop-item');
+            setTimeout(() => wordItemEl.classList.remove('pop-item'), 550);
+          }
+
+          // Update tampilan preview & fakta ekonomi
+          els.selectionPreview.textContent = '✓ ' + matchedPlacement.display + ' (+5 Poin)';
+          els.selectionPreview.className = 'selection-preview correct';
+          els.factText.innerHTML =
+            '<strong>' + matchedPlacement.display + ' (+5 Poin):</strong> ' + matchedPlacement.info;
+
+          playCorrectSound();
+          showToast('Benar! ' + matchedPlacement.display + ' (+5 Poin)', false);
+          updateStatsUI();
+          renderOverlayLines();
+
+          // Cek apakah seluruh 20 kata sudah ditemukan
+          if (state.foundIds.size === TERMS_DATA.length) {
+            finishGame(true, false);
+          }
+        } else {
+          // Cek apakah kata tersebut sudah pernah ditemukan sebelumnya
+          const alreadyFound = state.placements.find(
+            (p) => p.clean === selectedWord && state.foundIds.has(p.id)
+          );
+          if (alreadyFound) {
+            els.selectionPreview.textContent =
+              alreadyFound.display + ' sudah ditemukan sebelumnya!';
+            els.selectionPreview.className = 'selection-preview';
+            showToast('Kata ' + alreadyFound.display + ' sudah ditemukan!', true);
+            renderOverlayLines();
+          } else {
+            flashWrongSelection(path);
+          }
+        }
+      }
+
+      function flashWrongSelection(path) {
+        playWrongSound();
+        els.selectionPreview.textContent = 'Belum tepat — coba lagi!';
+        els.selectionPreview.className = 'selection-preview wrong';
+
+        path.forEach((pos) => {
+          const cellEl = getCellElement(pos.r, pos.c);
+          if (cellEl) {
+            cellEl.classList.add('wrong-flash');
+            setTimeout(() => cellEl.classList.remove('wrong-flash'), 380);
+          }
+        });
+
+        renderOverlayLines();
+        setTimeout(() => {
+          if (!state.isDragging && !state.tapStartCell && !state.isGameEnded) {
+            els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+            els.selectionPreview.className = 'selection-preview';
+          }
+        }, 900);
+      }
+
+      /* =======================================================================
+         9. STATISTIK, TIMER HITUNG MUNDUR 25 MENIT, & PREDIKAT
+         ======================================================================= */
+      function updateStatsUI() {
+        const total = TERMS_DATA.length;
+        const found = state.foundIds.size;
+        const remaining = total - found;
+        const percent = Math.round((found / total) * 100);
+
+        els.statFound.textContent = String(found);
+        els.statRemaining.textContent = String(remaining);
+        els.statScore.textContent = String(state.score);
+        els.statPercent.textContent = percent + '%';
+        els.progressFill.style.width = percent + '%';
+        els.wordListBadge.textContent = found + ' / ' + total;
+      }
+
+      function formatTime(totalSeconds) {
+        const safeSeconds = Math.max(0, totalSeconds);
+        const mins = Math.floor(safeSeconds / 60);
+        const secs = safeSeconds % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function updateTimerDisplay() {
+        els.statTimer.textContent = formatTime(state.remainingSeconds);
+        els.statTimer.classList.remove('orange', 'danger');
+        if (state.remainingSeconds <= 60) {
+          els.statTimer.classList.add('danger');
+        } else if (state.remainingSeconds <= 300) {
+          els.statTimer.classList.add('orange');
+        }
+      }
+
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.elapsedSeconds = 0;
+        state.remainingSeconds = TIME_LIMIT_SECONDS;
+        updateTimerDisplay();
+
+        state.timerInterval = setInterval(() => {
+          if (state.isPaused || state.isGameEnded) return;
+
+          state.elapsedSeconds++;
+          state.remainingSeconds = Math.max(0, TIME_LIMIT_SECONDS - state.elapsedSeconds);
+          updateTimerDisplay();
+
+          if (state.remainingSeconds === 300) {
+            showToast('Perhatian: Sisa waktu tinggal 5 menit!', true);
+          } else if (state.remainingSeconds === 60) {
+            showToast('Perhatian: Sisa waktu tinggal 1 menit!', true);
+          } else if (state.remainingSeconds <= 0) {
+            handleTimeUp();
+          }
+        }, 1000);
+      }
+
+      function getPredikat(score) {
+        if (score >= 90) return { label: 'Sangat Baik', css: 'predikat-sb' };
+        if (score >= 80) return { label: 'Baik', css: 'predikat-b' };
+        if (score >= 70) return { label: 'Cukup', css: 'predikat-c' };
+        return { label: 'Perlu Belajar Lagi', css: 'predikat-p' };
+      }
+
+      function handleTimeUp() {
+        if (state.isGameEnded) return;
+        stopTimer();
+        state.timedOut = true;
+        state.isDragging = false;
+        state.startCell = null;
+        state.tapStartCell = null;
+        state.currentPath = [];
+        clearSelectionVisuals();
+        clearTapAnchorVisual();
+
+        // Tandai sisa kata yang belum ditemukan dengan warna oranye agar siswa dapat mempelajarinya
+        state.placements.forEach((p) => {
+          if (!state.foundIds.has(p.id)) {
+            state.revealedIds.add(p.id);
+            p.cells.forEach((pos) => {
+              const cellEl = getCellElement(pos.r, pos.c);
+              if (cellEl) cellEl.classList.add('revealed');
+            });
+            const wordItemEl = document.getElementById('word-item-' + p.id);
+            if (wordItemEl) wordItemEl.classList.add('revealed');
+          }
+        });
+
+        renderOverlayLines();
+        els.revealSummaryBar.style.display = 'block';
+        els.btnCheckAnswers.disabled = true;
+        els.btnCheckAnswers.style.opacity = '0.55';
+        els.selectionPreview.textContent = 'Waktu 25 menit telah habis! Sisa jawaban ditandai oranye.';
+        els.selectionPreview.className = 'selection-preview wrong';
+
+        playWrongSound();
+        showToast('Waktu 25 menit telah habis! Nilai akhir dihitung otomatis.', true);
+        finishGame(false, true);
+      }
+
+      /* =======================================================================
+         10. ALUR PERMAINAN (MULAI BARU, CEK JAWABAN, & SELESAI)
+         ======================================================================= */
+      function startNewGame() {
+        stopTimer();
+        const board = generateBoard();
+
+        state.grid = board.grid;
+        state.placements = board.placements;
+        state.foundIds = new Set();
+        state.revealedIds = new Set();
+        state.score = 0;
+        state.elapsedSeconds = 0;
+        state.remainingSeconds = TIME_LIMIT_SECONDS;
+        state.isPaused = false;
+        state.isGameEnded = false;
+        state.timedOut = false;
+        state.completedAll = false;
+        state.completedAt = null;
+        state.certificateCode = '';
+        state.isDragging = false;
+        state.startCell = null;
+        state.currentPath = [];
+        state.tapStartCell = null;
+
+        // Tampilkan halaman permainan
+        els.menuView.classList.remove('active');
+        els.gameView.classList.add('active');
+        els.displayStudent.textContent = state.studentName + ' • ' + state.studentClass;
+
+        // Reset elemen kontrol & umpan balik
+        els.revealSummaryBar.style.display = 'none';
+        els.btnCheckAnswers.disabled = false;
+        els.btnCheckAnswers.style.opacity = '1';
+        els.btnOpenCertificate.style.display = 'none';
+        els.selectionPreview.textContent = 'Tarik huruf pertama hingga huruf terakhir';
+        els.selectionPreview.className = 'selection-preview';
+        els.factText.innerHTML =
+          'Pilih huruf pertama lalu geser kursor/jari ke huruf terakhir pada arah <strong>→, ↓, ↘, atau ↙</strong>. Setiap kata benar bernilai <strong>5 poin</strong>!';
+
+        renderGrid();
+        renderWordList();
+        updateStatsUI();
+        startTimer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function revealRemainingAnswers() {
+        if (state.isGameEnded) return;
+        state.isGameEnded = true;
+        state.completedAll = false;
+        stopTimer();
+
+        state.isDragging = false;
+        state.startCell = null;
+        state.tapStartCell = null;
+        state.currentPath = [];
+        clearSelectionVisuals();
+        clearTapAnchorVisual();
+
+        state.placements.forEach((p) => {
+          if (!state.foundIds.has(p.id)) {
+            state.revealedIds.add(p.id);
+            p.cells.forEach((pos) => {
+              const cellEl = getCellElement(pos.r, pos.c);
+              if (cellEl) cellEl.classList.add('revealed');
+            });
+            const wordItemEl = document.getElementById('word-item-' + p.id);
+            if (wordItemEl) wordItemEl.classList.add('revealed');
+          }
+        });
+
+        renderOverlayLines();
+        els.revealSummaryBar.style.display = 'block';
+        els.btnCheckAnswers.disabled = true;
+        els.btnCheckAnswers.style.opacity = '0.55';
+        els.selectionPreview.textContent = 'Semua sisa jawaban ditampilkan (warna oranye).';
+        els.selectionPreview.className = 'selection-preview';
+
+        // Siapkan sertifikat dan tombol menu sertifikat karena permainan telah berakhir
+        if (!state.completedAt) {
+          state.completedAt = new Date();
+          state.certificateCode = generateCertificateCode(state.completedAt);
+        }
+        populateCertificate();
+        els.btnOpenCertificate.style.display = 'inline-flex';
+        showToast('Sisa jawaban ditandai oranye pada papan.', false);
+      }
+
+      function finishGame(completedAll, isTimeUp) {
+        state.isGameEnded = true;
+        state.completedAll = completedAll;
+        if (!state.completedAt) {
+          state.completedAt = new Date();
+          state.certificateCode = generateCertificateCode(state.completedAt);
+        }
+        stopTimer();
+
+        const foundCount = state.foundIds.size;
+        const predikat = getPredikat(state.score);
+
+        if (completedAll) {
+          els.resultHeadline.textContent =
+            'SELAMAT! KAMU BERHASIL MENYELESAIKAN WORD SEARCH EKONOMI INTERNASIONAL!';
+          els.resultSub.textContent =
+            'Luar biasa! Seluruh 20 istilah Perdagangan Internasional telah berhasil kamu temukan.';
+          playVictorySound();
+          launchConfetti();
+        } else if (isTimeUp) {
+          els.resultHeadline.textContent =
+            'WAKTU HABIS (25 MENIT)! RINGKASAN HASIL WORD SEARCH EKONOMI INTERNASIONAL';
+          els.resultSub.textContent =
+            'Batas waktu 25 menit telah berakhir. Nilai dihitung dari jumlah kata yang berhasil kamu temukan.';
+        } else {
+          els.resultHeadline.textContent =
+            'RINGKASAN HASIL WORD SEARCH EKONOMI INTERNASIONAL';
+          els.resultSub.textContent =
+            'Pelajari kembali posisi kata yang ditandai oranye lalu coba tantangan baru!';
+        }
+
+        els.resName.textContent = state.studentName;
+        els.resClass.textContent = state.studentClass;
+        els.resFound.textContent = foundCount + ' / ' + TERMS_DATA.length;
+        els.resCorrect.textContent = foundCount + ' Kata';
+        els.resScore.textContent = String(state.score);
+        els.resTime.textContent = formatTime(state.elapsedSeconds);
+
+        els.resPredikat.textContent = predikat.label;
+        els.resPredikat.className = 'predikat-badge ' + predikat.css;
+
+        // Tampilkan menu Sertifikat setelah permainan dinyatakan selesai
+        populateCertificate();
+        els.btnOpenCertificate.style.display = 'inline-flex';
+
+        setTimeout(() => {
+          openModal('result-modal');
+        }, completedAll ? 650 : 120);
+      }
+
+      /* =======================================================================
+         10B. GENERATOR & EKSPOR SERTIFIKAT PENGHARGAAN (100% OFFLINE CANVAS PNG)
+         ======================================================================= */
+      function formatIndonesianDate(dateObj) {
+        const months = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const d = dateObj || new Date();
+        return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function generateCertificateCode(dateObj) {
+        const d = dateObj || new Date();
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        return 'EKO-XII-' + d.getFullYear() + '-' + rand;
+      }
+
+      function populateCertificate() {
+        const foundCount = state.foundIds.size;
+        const predikat = getPredikat(state.score);
+        const dateStr = formatIndonesianDate(state.completedAt || new Date());
+
+        els.certName.textContent = state.studentName || '-';
+        els.certClass.textContent = state.studentClass || '-';
+        els.certFound.textContent = foundCount + ' / ' + TERMS_DATA.length;
+        els.certScore.textContent = state.score + ' / 100';
+        els.certTime.textContent = formatTime(state.elapsedSeconds);
+        els.certPredikat.textContent = predikat.label;
+        els.certDate.textContent = dateStr;
+        els.certCode.textContent = 'ID: ' + (state.certificateCode || generateCertificateCode());
+        els.certSignStudent.textContent = state.studentName || '-';
+
+        if (state.completedAll) {
+          els.certDesc.innerHTML =
+            'Telah <strong>berhasil menyelesaikan seluruh 20 istilah</strong> dalam permainan edukatif <strong>Word Search Challenge – Ekonomi Internasional</strong> pada materi <em>Perdagangan Internasional</em> dengan capaian sebagai berikut:';
+        } else {
+          els.certDesc.innerHTML =
+            'Telah <strong>berpartisipasi dan menyelesaikan</strong> sesi pembelajaran interaktif <strong>Word Search Challenge – Ekonomi Internasional</strong> pada materi <em>Perdagangan Internasional</em> dengan capaian sebagai berikut:';
+        }
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function downloadCertificatePng() {
+        try {
+          const canvas = document.createElement('canvas');
+          const W = 1600;
+          const H = 1130;
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            showToast('Browser tidak mendukung ekspor gambar sertifikat.', true);
+            return;
+          }
+
+          const foundCount = state.foundIds.size;
+          const predikat = getPredikat(state.score);
+          const dateStr = formatIndonesianDate(state.completedAt || new Date());
+          const certId = state.certificateCode || generateCertificateCode();
+
+          // 1. Latar Belakang Sertifikat (Gradasi Putih - Biru Lembut - Kuning Emas)
+          const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+          bgGrad.addColorStop(0, '#ffffff');
+          bgGrad.addColorStop(0.55, '#f0f7ff');
+          bgGrad.addColorStop(1, '#fefce8');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Aksen sudut dekoratif biru & emas
+          ctx.fillStyle = 'rgba(15, 44, 89, 0.08)';
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(290, 0); ctx.lineTo(0, 290); ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(W, H); ctx.lineTo(W - 290, H); ctx.lineTo(W, H - 290); ctx.closePath();
+          ctx.fill();
+
+          // 2. Bingkai Ganda Biru Tua & Kuning Emas
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 18;
+          ctx.strokeRect(36, 36, W - 72, H - 72);
+
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(62, 62, W - 124, H - 124);
+
+          ctx.strokeStyle = '#bfdbfe';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(76, 76, W - 152, H - 152);
+
+          // 3. Lencana Atas Identitas Kurikulum
+          const pillW = 720;
+          const pillH = 52;
+          const pillX = (W - pillW) / 2;
+          const pillY = 112;
+          const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+          pillGrad.addColorStop(0, '#0f2c59');
+          pillGrad.addColorStop(1, '#1d55ad');
+          drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 26);
+          ctx.fillStyle = pillGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde047';
+          ctx.font = '800 22px Inter, Segoe UI, sans-serif';
+          ctx.fillText('EKONOMI KELAS XII SMA  •  FASE F  •  KURIKULUM MERDEKA', W / 2, pillY + 34);
+
+          // 4. Judul Sertifikat
+          ctx.fillStyle = '#081c3a';
+          ctx.font = '900 62px Inter, Segoe UI, sans-serif';
+          ctx.fillText('SERTIFIKAT PENGHARGAAN', W / 2, 245);
+
+          ctx.fillStyle = '#1d55ad';
+          ctx.font = '800 26px Inter, Segoe UI, sans-serif';
+          ctx.fillText('WORD SEARCH CHALLENGE – EKONOMI INTERNASIONAL', W / 2, 292);
+
+          // Garis Pemisah Emas-Biru
+          const lineGrad = ctx.createLinearGradient(W / 2 - 220, 0, W / 2 + 220, 0);
+          lineGrad.addColorStop(0, '#164082');
+          lineGrad.addColorStop(0.5, '#facc15');
+          lineGrad.addColorStop(1, '#164082');
+          ctx.fillStyle = lineGrad;
+          drawRoundedRect(ctx, W / 2 - 220, 316, 440, 8, 4);
+          ctx.fill();
+
+          // 5. Nama & Kelas Peserta Didik
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 26px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Diberikan dengan bangga kepada:', W / 2, 382);
+
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = '900 58px Inter, Segoe UI, sans-serif';
+          const displayName = state.studentName || 'Peserta Didik';
+          ctx.fillText(displayName, W / 2, 460);
+
+          // Garis bawah nama
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([12, 8]);
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - 360, 480);
+          ctx.lineTo(W / 2 + 360, 480);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#1d55ad';
+          ctx.font = '800 30px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Kelas ' + (state.studentClass || '-'), W / 2, 526);
+
+          // Deskripsi pencapaian
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 24px Inter, Segoe UI, sans-serif';
+          const descLine1 = state.completedAll
+            ? 'Telah berhasil menyelesaikan seluruh 20 istilah dalam permainan edukatif'
+            : 'Telah menyelesaikan sesi pembelajaran interaktif permainan edukatif';
+          const descLine2 = 'Word Search Challenge – Ekonomi Internasional (Materi Perdagangan Internasional)';
+          ctx.fillText(descLine1, W / 2, 578);
+          ctx.fillText(descLine2, W / 2, 612);
+
+          // 6. Empat Kotak Statistik Pencapaian
+          const stats = [
+            { label: 'KATA DITEMUKAN', value: foundCount + ' / ' + TERMS_DATA.length, gold: false },
+            { label: 'TOTAL NILAI', value: state.score + ' / 100', gold: true },
+            { label: 'WAKTU', value: formatTime(state.elapsedSeconds), gold: false },
+            { label: 'PREDIKAT', value: predikat.label, gold: true }
+          ];
+
+          const boxW = 315;
+          const boxH = 122;
+          const gap = 24;
+          const totalStatsW = stats.length * boxW + (stats.length - 1) * gap;
+          const startX = (W - totalStatsW) / 2;
+          const boxY = 656;
+
+          stats.forEach((st, idx) => {
+            const x = startX + idx * (boxW + gap);
+            drawRoundedRect(ctx, x, boxY, boxW, boxH, 18);
+            ctx.fillStyle = st.gold ? '#fef9c3' : '#eff6ff';
+            ctx.fill();
+            ctx.strokeStyle = st.gold ? '#facc15' : '#93c5fd';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '800 18px Inter, Segoe UI, sans-serif';
+            ctx.fillText(st.label, x + boxW / 2, boxY + 42);
+
+            ctx.fillStyle = st.label === 'TOTAL NILAI' ? '#15803d' : '#0f2c59';
+            ctx.font = '900 32px Inter, Segoe UI, sans-serif';
+            ctx.fillText(st.value, x + boxW / 2, boxY + 90);
+          });
+
+          // 7. Bagian Tanda Tangan & Stempel Emas
+          const footerY = 850;
+          ctx.strokeStyle = '#dbeafe';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(130, footerY - 26);
+          ctx.lineTo(W - 130, footerY - 26);
+          ctx.stroke();
+
+          // Kolom Kiri (Tanggal & Guru)
+          const leftX = 360;
+          ctx.fillStyle = '#475569';
+          ctx.font = '700 22px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Tanggal Penyelesaian', leftX, footerY + 12);
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = '800 24px Inter, Segoe UI, sans-serif';
+          ctx.fillText(dateStr, leftX, footerY + 46);
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(leftX - 150, footerY + 130);
+          ctx.lineTo(leftX + 150, footerY + 130);
+          ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.font = '700 21px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Guru Mata Pelajaran Ekonomi', leftX, footerY + 164);
+
+          // Stempel Tengah (Lencana Emas)
+          const sealX = W / 2;
+          const sealY = footerY + 76;
+          const sealGrad = ctx.createLinearGradient(sealX - 64, sealY - 64, sealX + 64, sealY + 64);
+          sealGrad.addColorStop(0, '#fde047');
+          sealGrad.addColorStop(1, '#f59e0b');
+          ctx.beginPath();
+          ctx.arc(sealX, sealY, 62, 0, Math.PI * 2);
+          ctx.fillStyle = sealGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          ctx.fillStyle = '#081c3a';
+          ctx.font = '900 22px Inter, Segoe UI, sans-serif';
+          ctx.fillText('★', sealX, sealY - 4);
+          ctx.font = '900 20px Inter, Segoe UI, sans-serif';
+          ctx.fillText('SELESAI', sealX, sealY + 26);
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '700 18px Inter, Segoe UI, sans-serif';
+          ctx.fillText('ID: ' + certId, sealX, footerY + 170);
+
+          // Kolom Kanan (Peserta Didik)
+          const rightX = W - 360;
+          ctx.fillStyle = '#475569';
+          ctx.font = '700 22px Inter, Segoe UI, sans-serif';
+          ctx.fillText('Peserta Didik', rightX, footerY + 12);
+          ctx.strokeStyle = '#0f2c59';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(rightX - 150, footerY + 130);
+          ctx.lineTo(rightX + 150, footerY + 130);
+          ctx.stroke();
+          ctx.fillStyle = '#0f2c59';
+          ctx.font = '800 22px Inter, Segoe UI, sans-serif';
+          ctx.fillText(displayName, rightX, footerY + 164);
+
+          // Unduh sebagai PNG
+          const safeName = displayName.replace(/[^a-zA-Z0-9]+/g, '_');
+          const safeClass = (state.studentClass || 'XII').replace(/[^a-zA-Z0-9-]+/g, '_');
+          const link = document.createElement('a');
+          link.download = 'Sertifikat_Ekonomi_' + safeName + '_' + safeClass + '.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          showToast('Sertifikat PNG berhasil diunduh!', false);
+        } catch (err) {
+          showToast('Gagal mengunduh sertifikat. Silakan gunakan tombol Cetak.', true);
+        }
+      }
+
+      /* =======================================================================
+         11. TOAST, MODALS, & KONFETI ANIMASI
+         ======================================================================= */
+      function showToast(message, isError) {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (isError ? ' error' : '');
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 2150);
+      }
+
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add('open');
+        if (id === 'guide-modal' || id === 'confirm-modal') {
+          state.isPaused = true;
+        }
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.remove('open');
+        const anyOpen = document.querySelector('.modal-backdrop.open');
+        if (!anyOpen) {
+          state.isPaused = false;
+        }
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        state.confirmCallback = onConfirm;
+        openModal('confirm-modal');
+      }
+
+      // Animasi Konfeti Ringan di Canvas
+      function launchConfetti() {
+        const canvas = els.confettiCanvas;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#facc15', '#2563eb', '#22c55e', '#ffffff', '#f97316', '#38bdf8'];
+        const pieces = Array.from({ length: 120 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 240,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frame = 0;
+        function animateConfetti() {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          let active = 0;
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            if (p.y < canvas.height + 30) active++;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+
+          if (active > 0 && frame < 230) {
+            requestAnimationFrame(animateConfetti);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(animateConfetti);
+      }
+
+      /* =======================================================================
+         12. EVENT LISTENERS (MOUSE, TOUCH, & TOMBOL)
+         ======================================================================= */
+      function populateStudentNames(selectedClass) {
+        const selectEl = els.studentNameInput;
+        selectEl.innerHTML = '';
+
+        const students = STUDENTS_BY_CLASS[selectedClass];
+        if (!students || students.length === 0) {
+          const placeholderOpt = document.createElement('option');
+          placeholderOpt.value = '';
+          placeholderOpt.textContent = '-- Pilih Kelas Terlebih Dahulu --';
+          selectEl.appendChild(placeholderOpt);
+          selectEl.disabled = true;
+          return;
+        }
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Pilih Nama Peserta Didik --';
+        selectEl.appendChild(defaultOpt);
+
+        students.forEach((studentName) => {
+          const opt = document.createElement('option');
+          opt.value = studentName;
+          opt.textContent = studentName;
+          selectEl.appendChild(opt);
+        });
+
+        selectEl.disabled = false;
+      }
+
+      function bindEvents() {
+        // Sesuaikan daftar nama peserta didik saat kelas dipilih
+        els.studentClassInput.addEventListener('change', () => {
+          populateStudentNames(els.studentClassInput.value);
+          els.formError.style.display = 'none';
+        });
+
+        // Mulai Permainan dari Menu
+        els.btnStartGame.addEventListener('click', () => {
+          const classVal = els.studentClassInput.value.trim();
+          const nameVal = els.studentNameInput.value.trim();
+
+          if (!classVal || !nameVal) {
+            els.formError.style.display = 'block';
+            if (!classVal) els.studentClassInput.focus();
+            else els.studentNameInput.focus();
+            return;
+          }
+
+          els.formError.style.display = 'none';
+          state.studentClass = classVal;
+          state.studentName = nameVal;
+          getAudioContext();
+          startNewGame();
+        });
+
+        // Tekan Enter pada form input untuk langsung mulai
+        [els.studentClassInput, els.studentNameInput].forEach((input) => {
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') els.btnStartGame.click();
+          });
+          input.addEventListener('change', () => {
+            els.formError.style.display = 'none';
+          });
+        });
+
+        // Tombol Petunjuk (Menu & Gameplay)
+        els.btnMenuGuide.addEventListener('click', () => openModal('guide-modal'));
+        els.btnGameGuide.addEventListener('click', () => openModal('guide-modal'));
+
+        // Tombol Ulangi Permainan
+        els.btnRestartGame.addEventListener('click', () => {
+          openConfirm(
+            'Ulangi Permainan?',
+            'Papan 20 × 20 akan diacak ulang, waktu kembali ke 25:00 dan skor kembali ke 0. Lanjutkan?',
+            () => startNewGame()
+          );
+        });
+
+        // Tombol Cek Jawaban
+        els.btnCheckAnswers.addEventListener('click', () => {
+          if (state.isGameEnded) return;
+          openConfirm(
+            'Cek Semua Jawaban?',
+            'Sisa kata yang belum ditemukan akan ditandai warna oranye dan permainan akan dihentikan. Nilai tetap dihitung dari kata yang sudah kamu temukan sendiri.',
+            () => revealRemainingAnswers()
+          );
+        });
+
+        // Tombol Lihat Ringkasan Nilai setelah Cek Jawaban
+        els.btnShowSummaryAfterReveal.addEventListener('click', () => {
+          finishGame(false, state.timedOut);
+        });
+
+        // Tombol Kembali ke Menu
+        els.btnBackMenu.addEventListener('click', () => {
+          const returnToMenu = () => {
+            stopTimer();
+            els.gameView.classList.remove('active');
+            els.menuView.classList.add('active');
+          };
+          if (!state.isGameEnded && state.foundIds.size > 0) {
+            openConfirm(
+              'Kembali ke Menu Utama?',
+              'Progres permainan saat ini belum selesai. Yakin ingin kembali ke menu utama?',
+              returnToMenu
+            );
+          } else {
+            returnToMenu();
+          }
+        });
+
+        // Tombol Konfirmasi Modal OK
+        els.btnConfirmOk.addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          state.confirmCallback = null;
+          closeModal('confirm-modal');
+          if (typeof cb === 'function') cb();
+        });
+
+        // Tombol Toggle Suara
+        els.btnAudioToggle.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          els.iconSoundOn.style.display = state.soundEnabled ? 'block' : 'none';
+          els.iconSoundOff.style.display = state.soundEnabled ? 'none' : 'block';
+          showToast(state.soundEnabled ? 'Efek suara diaktifkan' : 'Efek suara dimatikan', false);
+        });
+
+        // Modal Hasil Akhir: Lihat Sertifikat, Main Lagi & Kembali ke Menu
+        els.btnViewCertificate.addEventListener('click', () => {
+          closeModal('result-modal');
+          populateCertificate();
+          openModal('certificate-modal');
+        });
+
+        els.btnOpenCertificate.addEventListener('click', () => {
+          if (!state.isGameEnded) return;
+          populateCertificate();
+          openModal('certificate-modal');
+        });
+
+        els.btnCertBackResult.addEventListener('click', () => {
+          closeModal('certificate-modal');
+          openModal('result-modal');
+        });
+
+        els.btnDownloadCert.addEventListener('click', () => {
+          downloadCertificatePng();
+        });
+
+        els.btnPrintCert.addEventListener('click', () => {
+          window.print();
+        });
+
+        els.btnResultMenu.addEventListener('click', () => {
+          closeModal('result-modal');
+          stopTimer();
+          els.gameView.classList.remove('active');
+          els.menuView.classList.add('active');
+        });
+
+        // Penutup semua Modal (tombol tutup & klik area luar)
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-close');
+            if (targetId) closeModal(targetId);
+          });
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop && backdrop.id !== 'result-modal') {
+              closeModal(backdrop.id);
+            }
+          });
+        });
+
+        // Mouse Events pada Papan 20x20
+        els.gridStage.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          handlePointerStart(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (state.isDragging) {
+            handlePointerMove(e.clientX, e.clientY);
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (state.isDragging) {
+            handlePointerEnd();
+          }
+        });
+
+        // Touch Events pada Papan 20x20 (HP & Tablet)
+        els.gridStage.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches.length !== 1) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            handlePointerStart(touch.clientX, touch.clientY);
+          },
+          { passive: false }
+        );
+
+        els.gridStage.addEventListener(
+          'touchmove',
+          (e) => {
+            if (!state.isDragging || e.touches.length !== 1) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            handlePointerMove(touch.clientX, touch.clientY);
+          },
+          { passive: false }
+        );
+
+        window.addEventListener('touchend', () => {
+          if (state.isDragging) {
+            handlePointerEnd();
+          }
+        });
+
+        window.addEventListener('touchcancel', () => {
+          if (state.isDragging) {
+            state.isDragging = false;
+            state.currentPath = [];
+            clearSelectionVisuals();
+            renderOverlayLines();
+          }
+        });
+
+        // Resize canvas konfeti jika jendela berubah ukuran
+        window.addEventListener('resize', () => {
+          els.confettiCanvas.width = window.innerWidth;
+          els.confettiCanvas.height = window.innerHeight;
+        });
+      }
+
+      // Inisialisasi aplikasi saat halaman siap
+      window.onload = function () {
+        try {
+          bindEvents();
+        } catch (err) {
+          console.error('Gagal menginisialisasi permainan:', err);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
